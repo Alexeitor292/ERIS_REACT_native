@@ -5,7 +5,7 @@ import { getWorkflows, publishWorkflow, type Definition, type DistrictWorkflow, 
 import { DISTRICT_HQ } from "../../../api/orgTree";
 import { useAuth } from "../../../auth/AuthContext";
 import DistrictWorkflowChart from "./DistrictWorkflowChart";
-import { createInitialDefinition, isSimpleDefinition, toSimpleWorkflow, validateSimpleWorkflow } from "./simpleMaintenanceWorkflow";
+import { createInitialDefinition, districtRoleLabels, isSimpleDefinition, toSimpleWorkflow, validateSimpleWorkflow } from "./simpleMaintenanceWorkflow";
 import WorkflowPeoplePicker from "./WorkflowPeoplePicker";
 import WorkflowTreeEditor from "./WorkflowTreeEditor";
 
@@ -171,7 +171,7 @@ export default function DistrictWorkflows() {
               <WorkflowPeoplePicker
                 key={`${district}-${key}`}
                 district={district}
-                label={key === "managers" ? "Workflow managers" : draft.duties.find((duty) => duty.id === key)?.name || "People"}
+                label={key === "managers" ? districtRoleLabels.administrators : draft.duties.find((duty) => duty.id === key)?.name || "People"}
                 ids={ids}
                 people={people}
                 disabled={readonly}
