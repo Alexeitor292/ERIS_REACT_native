@@ -27,6 +27,18 @@ const INFORMED_NAME = "Keep informed";
 const FINAL_STEP_NAME = "Maintenance or GeoTech decision";
 const RESERVED_IDS = new Set([REPORTERS, DECISION, INFORMED]);
 
+export const districtRoleLabels = {
+  reporters: "District ERIS Event Reporters",
+  supervisors: "District ERIS Supervisors",
+  coordinators: "District Coordinators",
+  administrators: "District Administrators",
+} as const;
+
+/** Show the current title for older default review steps while keeping district-specific names. */
+export function reviewStepLabel(name: string): string {
+  return name === "Review the report" || name === "Review this report" ? districtRoleLabels.supervisors : name;
+}
+
 function duty(id: string, name: string, userIds: number[], overrides: Partial<Duty> = {}): Duty {
   return { id, name, user_ids: [...userIds], report: false, view_district: false, edit_report: false, ...overrides };
 }
@@ -123,9 +135,9 @@ export function toSimpleWorkflow(definition: Definition): SimpleWorkflow {
 /** Client-side guidance; the publish API remains the authority on validity and active users. */
 export function validateSimpleWorkflow(state: SimpleWorkflow, people: Person[] | Record<number, Person> = []): string[] {
   const errors: string[] = [];
-  if (!state.managerIds.length) errors.push("Choose at least one workflow manager.");
-  if (!state.reporterIds.length) errors.push("Choose at least one person who can submit reports.");
-  if (!state.decisionIds.length) errors.push("Choose at least one final decision maker.");
+  if (!state.managerIds.length) errors.push("Choose at least one District Administrator.");
+  if (!state.reporterIds.length) errors.push("Choose at least one District ERIS Event Reporter.");
+  if (!state.decisionIds.length) errors.push("Choose at least one District Coordinator.");
   if (!state.allowMaintenance && !state.allowGeotech) errors.push("Allow at least one final outcome.");
 
   const selected = [state.managerIds, state.reporterIds, state.decisionIds, state.notifyIds,
@@ -139,7 +151,7 @@ export function validateSimpleWorkflow(state: SimpleWorkflow, people: Person[] |
 
   const seen = new Set<string>();
   state.reviews.forEach((review, index) => {
-    const label = review.name.trim() || `review step ${index + 1}`;
+    const label = reviewStepLabel(review.name).trim() || `review step ${index + 1}`;
     if (!review.name.trim()) errors.push(`Name review step ${index + 1}.`);
     else if (review.name.length > 100) errors.push(`Keep ${label} under 100 characters.`);
     if (!review.userIds.length) errors.push(`Choose at least one reviewer for ${label}.`);

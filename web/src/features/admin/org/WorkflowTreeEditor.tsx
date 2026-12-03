@@ -5,7 +5,7 @@ import type { Definition, Person } from "../../../api/maintenanceWorkflows";
 import ModalDialog from "../../../ui/ModalDialog";
 import PanCanvas from "../../../ui/PanCanvas";
 import { DistrictContactDefault } from "../../fieldNotices/DistrictContactPicker";
-import { fromSimpleWorkflow, toSimpleWorkflow, type SimpleReview, type SimpleWorkflow } from "./simpleMaintenanceWorkflow";
+import { districtRoleLabels, fromSimpleWorkflow, reviewStepLabel, toSimpleWorkflow, type SimpleReview, type SimpleWorkflow } from "./simpleMaintenanceWorkflow";
 import WorkflowPeoplePicker from "./WorkflowPeoplePicker";
 
 const REPORT_TONE = "var(--brand)";
@@ -57,7 +57,7 @@ export default function WorkflowTreeEditor({
     update({ reviews });
   };
   const addReview = () =>
-    update({ reviews: [...workflow.reviews, { id: `review_${crypto.randomUUID()}`, name: "Review the report", userIds: [], rule: "ANY" }] });
+    update({ reviews: [...workflow.reviews, { id: `review_${crypto.randomUUID()}`, name: districtRoleLabels.supervisors, userIds: [], rule: "ANY" }] });
   const pick = (label: string, ids: number[], apply: (next: number[]) => void) => setPicking({ label, ids, apply });
   const shared = { people, readonly };
   const inThisWorkflow = [...new Set(draft.duties.flatMap((duty) => duty.user_ids))].flatMap((id) => (people[id] ? [people[id]] : []));
@@ -69,14 +69,14 @@ export default function WorkflowTreeEditor({
           <StepCard
             number={1}
             tone={REPORT_TONE}
-            title="Who can report"
+            title={districtRoleLabels.reporters}
             aside={<span className="text-xs text-muted">{countLabel(workflow.reporterIds.length)}</span>}
-            missing={workflow.reporterIds.length ? null : "Choose who can report"}
+            missing={workflow.reporterIds.length ? null : "Choose an event reporter"}
             {...shared}
             ids={workflow.reporterIds}
-            addLabel="Reporter"
+            addLabel="Event reporter"
             onRemove={(ids) => update({ reporterIds: ids })}
-            onAdd={() => pick("People who can report", workflow.reporterIds, (reporterIds) => update({ reporterIds }))}
+            onAdd={() => pick(districtRoleLabels.reporters, workflow.reporterIds, (reporterIds) => update({ reporterIds }))}
           />
           <div className="org-stem" />
 
@@ -86,12 +86,12 @@ export default function WorkflowTreeEditor({
                 number={index + 2}
                 tone={REVIEW_TONE}
                 title={
-                  readonly ? step.name : (
+                  readonly ? reviewStepLabel(step.name) : (
                     <input
                       aria-label={`Name of review step ${index + 1}`}
                       className="h-8 w-full min-w-0 select-text rounded-md border border-transparent bg-transparent px-1.5 text-sm font-semibold hover:border-[var(--line)] focus:border-[var(--brand)] focus:bg-[var(--panel)] focus:outline-none"
                       maxLength={100}
-                      value={step.name}
+                      value={reviewStepLabel(step.name)}
                       onChange={(event) => updateReview(step.id, { name: event.target.value })}
                     />
                   )
@@ -108,12 +108,12 @@ export default function WorkflowTreeEditor({
                     )}
                   </div>
                 }
-                missing={step.userIds.length ? null : "Choose a reviewer, or remove this step"}
+                missing={step.userIds.length ? null : "Choose a supervisor, or remove this step"}
                 {...shared}
                 ids={step.userIds}
-                addLabel="Reviewer"
+                addLabel="Supervisor"
                 onRemove={(userIds) => updateReview(step.id, { userIds })}
-                onAdd={() => pick(`Who reviews at "${step.name}"`, step.userIds, (userIds) => updateReview(step.id, { userIds }))}
+                onAdd={() => pick(reviewStepLabel(step.name) || districtRoleLabels.supervisors, step.userIds, (userIds) => updateReview(step.id, { userIds }))}
               />
               <div className="org-stem" />
             </div>
@@ -135,14 +135,14 @@ export default function WorkflowTreeEditor({
           <StepCard
             number={workflow.reviews.length + 2}
             tone={DECISION_TONE}
-            title="Final decision"
+            title={districtRoleLabels.coordinators}
             aside={<span className="text-xs text-muted">Any one of them decides</span>}
-            missing={workflow.decisionIds.length ? null : "Choose who decides"}
+            missing={workflow.decisionIds.length ? null : "Choose a coordinator"}
             {...shared}
             ids={workflow.decisionIds}
-            addLabel="Decision maker"
+            addLabel="Coordinator"
             onRemove={(decisionIds) => update({ decisionIds })}
-            onAdd={() => pick("People who make the final decision", workflow.decisionIds, (decisionIds) => update({ decisionIds }))}
+            onAdd={() => pick(districtRoleLabels.coordinators, workflow.decisionIds, (decisionIds) => update({ decisionIds }))}
           />
           <div className="org-stem" />
 
@@ -184,11 +184,11 @@ export default function WorkflowTreeEditor({
           onAdd={() => pick("Keep informed", workflow.notifyIds, (notifyIds) => update({ notifyIds }))}
         />
         <PeopleRow
-          title="Can change this workflow"
+          title={districtRoleLabels.administrators}
           {...shared}
           ids={workflow.managerIds}
           onRemove={(managerIds) => update({ managerIds })}
-          onAdd={() => pick("Can change this workflow", workflow.managerIds, (managerIds) => update({ managerIds }))}
+          onAdd={() => pick(districtRoleLabels.administrators, workflow.managerIds, (managerIds) => update({ managerIds }))}
         />
       </div>
 

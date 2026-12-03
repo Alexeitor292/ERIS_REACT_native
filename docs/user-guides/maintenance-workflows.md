@@ -12,9 +12,11 @@ Staff and administrators can still report there, and an administrator decides.
 
 ## Configuring a district
 
-The page shows each district's workflow as a tree you can drag around: who can
-report, each review step, the final decision and its two outcomes. Add and remove
-people where they appear, and use **+ Review step** to add a review. **Advanced
+The tree shows **District ERIS Event Reporters** filing incidents, **District
+ERIS Supervisors** reviewing them, and **District Coordinators** deciding
+whether Maintenance handles the incident or refers it to GeoTech. **District
+Administrators** can update the district's workflow. Add and remove people
+where they appear, and use **+ Review step** to add a review. **Advanced
 editor** opens the configuration panel, with separate sections for duties and
 people, alerts, and managers, for shared duties and step-specific alerts.
 

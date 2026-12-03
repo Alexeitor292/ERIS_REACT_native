@@ -6,6 +6,7 @@ import {
   createInitialDefinition,
   fromSimpleWorkflow,
   isSimpleDefinition,
+  reviewStepLabel,
   toSimpleWorkflow,
   validateSimpleWorkflow,
   type SimpleWorkflow,
@@ -26,7 +27,7 @@ test("first setup starts with a manager as decision maker and asks only for repo
   assert.deepEqual(state.reporterIds, []);
   assert.deepEqual(state.decisionIds, [1]);
   assert.deepEqual(state.reviews, []);
-  assert.deepEqual(validateSimpleWorkflow(state), ["Choose at least one person who can submit reports."]);
+  assert.deepEqual(validateSimpleWorkflow(state), ["Choose at least one District ERIS Event Reporter."]);
   assert.equal(definition.steps.length, 1);
   assert.equal(definition.steps[0].kind, "DECISION");
   assert.deepEqual(definition.steps[0].duty_ids, ["decision"]);
@@ -53,6 +54,14 @@ test("guided state round-trips dedicated reviewers, notifications, rules, and ou
   assert.equal(definition.steps[2].allow_maintenance, true);
   assert.equal(definition.steps[2].allow_geotech, false);
   assert.deepEqual(validateSimpleWorkflow(state), []);
+});
+
+test("older default review titles use the supervisor label while custom titles stay editable", () => {
+  assert.equal(reviewStepLabel("Review the report"), "District ERIS Supervisors");
+  assert.equal(reviewStepLabel("Review this report"), "District ERIS Supervisors");
+  assert.equal(reviewStepLabel("District ERIS Supervisors"), "District ERIS Supervisors");
+  assert.equal(reviewStepLabel("Night shift review"), "Night shift review");
+  assert.equal(reviewStepLabel(""), "");
 });
 
 test("an unused Keep informed duty from the old creator remains a simple workflow", () => {
@@ -88,9 +97,9 @@ test("publish guidance points to missing people, outcomes, invalid review IDs, a
     allowMaintenance: false, allowGeotech: false,
   };
   const errors = validateSimpleWorkflow(state);
-  assert.ok(errors.some(item => item.includes("workflow manager")));
-  assert.ok(errors.some(item => item.includes("submit reports")));
-  assert.ok(errors.some(item => item.includes("decision maker")));
+  assert.ok(errors.some(item => item.includes("District Administrator")));
+  assert.ok(errors.some(item => item.includes("District ERIS Event Reporter")));
+  assert.ok(errors.some(item => item.includes("District Coordinator")));
   assert.ok(errors.some(item => item.includes("final outcome")));
   assert.ok(errors.some(item => item.includes("Name review step 1")));
   assert.ok(errors.some(item => item.includes("reviewer")));
